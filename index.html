@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Red - Error</title>
+<style>
+    body {
+        background: #000;
+        color: #00FF00;
+        font-family: "Courier New", monospace;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .pantalla {
+        padding: 20px;
+        height: 100vh;
+    }
+
+    .titulo {
+        text-align: center;
+        font-size: 24px;
+        margin-bottom: 20px;
+        color: #00FF00;
+        text-shadow: 0 0 10px #00FF00;
+    }
+
+    #logoWifi {
+        width: 120px;
+        margin: 0 auto;
+        display: block;
+        opacity: 0.8;
+    }
+
+    .cargando {
+        margin-top: 20px;
+        font-size: 18px;
+    }
+
+    #barra {
+        width: 100%;
+        height: 20px;
+        border: 2px solid #00FF00;
+        margin-top: 10px;
+        position: relative;
+    }
+
+    #progreso {
+        height: 100%;
+        width: 0%;
+        background: #00FF00;
+        box-shadow: 0 0 15px #00FF00;
+    }
+
+    .panel {
+        margin-top: 25px;
+        font-size: 14px;
+        border: 1px solid #00FF00;
+        padding: 10px;
+        height: 40vh;
+        overflow-y: auto;
+        background: rgba(0, 50, 0, 0.3);
+    }
+
+    .logline {
+        margin: 2px 0;
+    }
+</style>
+</head>
+<body>
+<div class="pantalla">
+    <div class="titulo">Accediendo a datos del celular...</div>
+
+    <img id="logoWifi" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='%2300FF00'><path d='M60 100a10 10 0 1 1 0-20 10 10 0 0 1 0 20zm-25-30a35 35 0 0 1 50 0l-7 7a25 25 0 0 0-36 0l-7-7zm-20-20a65 65 0 0 1 90 0l-7 7a55 55 0 0 0-76 0l-7-7zm-20-20a95 95 0 0 1 130 0l-7 7a85 85 0 0 0-116 0l-7-7z'/></svg>" />
+
+    <div class="cargando">Copiando archivos...</div>
+
+    <div id="barra">
+        <div id="progreso"></div>
+    </div>
+
+    <div class="panel" id="panelLogs"></div>
+</div>
+
+<script>
+    const panel = document.getElementById("panelLogs");
+    const progreso = document.getElementById("progreso");
+    let porcentaje = 0;
+
+    const logsFalsos = [
+        "[TRANSFER] Iniciando transferencia de paquetes...",
+        "[SEND] Enviando datos: user_config.sys (4.2 MB)",
+        "[RECV] Recibiendo archivo remoto: credentials.tmp (1.1 MB)",
+        "[COPY] Copiando /system/bin/ a nodo remoto...",
+        "[UPLOAD] Subiendo registro de actividad (12.8 MB)",
+        "[DOWNLOAD] Descargando clave maestra...",
+        "[STREAM] Transmitiendo buffer de memoria...",
+        "[PACKET] Paquete 0x4F2A procesado correctamente.",
+        "[BLOCK] Sector 22 reescrito.",
+        "[ALERT] Integridad comprometida durante transferencia.",
+        "[TRANSFER] Completando sincronización...",
+        "[FATAL] Error crítico al mover archivo kernel.map"
+    ];
+
+    function agregarLog() {
+        const linea = document.createElement('div');
+        linea.classList.add('logline');
+        linea.textContent = logsFalsos[Math.floor(Math.random() * logsFalsos.length)];
+        panel.appendChild(linea);
+        panel.scrollTop = panel.scrollHeight;
+    }
+
+    function vibrar() {
+        if (navigator.vibrate) {
+            navigator.vibrate([120, 80, 120]);
+        }
+    }
+
+    function avanzarBarra() {
+        if (porcentaje < 100) {
+            porcentaje += Math.random() * 12;
+            if (porcentaje > 100) porcentaje = 100;
+            progreso.style.width = porcentaje + "%";
+            agregarLog();
+            vibrar();
+            setTimeout(avanzarBarra, 500 + Math.random() * 500);
+        } else {
+            panel.innerHTML += "<div style='color:red;'>[CRITICAL] Transferencia completada. Datos filtrados.</div>";
+            navigator.vibrate([300,150,300,150,600]);
+        }
+    }
+
+    avanzarBarra();
+
+    // --- NUEVAS FUNCIONES AVANZADAS ---
+
+    // Contador de bytes transferidos
+    let bytes = 0;
+    const byteCounter = document.createElement('div');
+    byteCounter.style.marginTop = '10px';
+    byteCounter.style.fontSize = '16px';
+    byteCounter.style.color = '#00FF00';
+    document.querySelector('.pantalla').appendChild(byteCounter);
+
+    function actualizarBytes() {
+        bytes += Math.floor(Math.random() * 50000) + 20000; // bytes aleatorios
+        byteCounter.textContent = `Bytes transferidos: ${bytes.toLocaleString()} B`;
+        setTimeout(actualizarBytes, 200);
+    }
+    actualizarBytes();
+
+    // Segunda barra de progreso (transferencia 2/5)
+    const barra2 = document.createElement('div');
+    barra2.style.width = '100%';
+    barra2.style.height = '20px';
+    barra2.style.border = '2px solid #00FF00';
+    barra2.style.marginTop = '15px';
+
+    const progreso2 = document.createElement('div');
+    progreso2.style.height = '100%';
+    progreso2.style.width = '0%';
+    progreso2.style.background = '#00FF00';
+    progreso2.style.boxShadow = '0 0 15px #00FF00';
+
+    barra2.appendChild(progreso2);
+    document.querySelector('.pantalla').appendChild(barra2);
+
+    let porcentaje2 = 0;
+
+    function avanzarBarra2() {
+        if (porcentaje2 < 100) {
+            porcentaje2 += Math.random() * 8;
+            if (porcentaje2 > 100) porcentaje2 = 100;
+            progreso2.style.width = porcentaje2 + "%";
+            setTimeout(avanzarBarra2, 450 + Math.random() * 450);
+        }
+    }
+    avanzarBarra2();
+
+
+
+    // === ASCII ANIMADO ===
+    const asciiBox = document.createElement('pre');
+    asciiBox.style.color = '#00FF00';
+    asciiBox.style.marginTop = '15px';
+    asciiBox.style.fontSize = '12px';
+    document.querySelector('.pantalla').appendChild(asciiBox);
+
+    const asciiFrames = [
+        "|\\\\\\\\\\|",
+        "|//////////|",
+        "|\\//////\\|",
+        "|////\\////|",
+        "|\////\////|"
+    ];
+    let asciiIndex = 0;
+    function animASCII(){
+        asciiBox.textContent = asciiFrames[asciiIndex];
+        asciiIndex = (asciiIndex+1)%asciiFrames.length;
+        setTimeout(animASCII,120);
+    }
+    animASCII();
+
+    // === LISTADO DE ARCHIVOS ROBADOS ===
+    const archivosBox = document.createElement('div');
+    archivosBox.style.marginTop='15px';
+    archivosBox.style.border='1px solid #00FF00';
+    archivosBox.style.padding='8px';
+    archivosBox.style.fontSize='12px';
+    archivosBox.textContent='Archivos extraídos:';
+    document.querySelector('.pantalla').appendChild(archivosBox);
+
+    function generarArchivo(){
+        const nombres=["config.sys","credenciales.db","tokens.env","usuarios.bak","wifi_keys.txt","session.dump","root_access.log","mail_backup.mbx"]; 
+        const item=document.createElement('div');
+        item.textContent="- "+nombres[Math.floor(Math.random()*nombres.length)];
+        archivosBox.appendChild(item);
+    }
+    setInterval(generarArchivo,700);
+
+    // === PANEL DE USUARIOS DETECTADOS ===
+    const usuariosBox=document.createElement('div');
+    usuariosBox.style.marginTop='15px';
+    usuariosBox.style.border='1px solid #00FF00';
+    usuariosBox.style.padding='8px';
+    usuariosBox.style.fontSize='12px';
+    usuariosBox.textContent='Usuarios detectados en la red:';
+    document.querySelector('.pantalla').appendChild(usuariosBox);
+
+    const usuariosFake=["DESKTOP-4A22","iPhone_44","GalaxyA14","Laptop-Pro-Max","XiaomiNode7","Admin-PC","ServerDNS-02"]; 
+
+    function agregarUsuario(){
+        const u=document.createElement('div');
+        u.textContent="• "+usuariosFake[Math.floor(Math.random()*usuariosFake.length)];
+        usuariosBox.appendChild(u);
+    }
+    setInterval(agregarUsuario,1200);
+
+    // === FUERZA BRUTA ===
+    const fuerzaBox=document.createElement('div');
+    fuerzaBox.style.marginTop='15px';
+    fuerzaBox.style.fontSize='14px';
+    fuerzaBox.style.color='#00FF00';
+    document.querySelector('.pantalla').appendChild(fuerzaBox);
+
+    let brute=0;
+    function fuerzaBruta(){
+        brute+=Math.floor(Math.random()*5000);
+        fuerzaBox.textContent=`[BRUTE] Intentos: ${brute}`;
+        setTimeout(fuerzaBruta,100);
+    }
+    fuerzaBruta();
+
+    // === PANTALLA ROJA FINAL ===
+    function pantallaRoja(){
+        document.body.style.background='red';
+        document.body.style.color='white';
+        document.body.innerHTML='<div style="font-size:32px;text-align:center;margin-top:40vh;font-family:Courier New;">CRITICAL SYSTEM FAILURE</div>';
+    }
+    setTimeout(pantallaRoja,30000);
+
+</script>
+<section id="copy-section" style="margin-top:20px;">
+<h2 class="text-green-500 font-bold mb-2">┌─ COPIANDO DATOS DEL DISPOSITIVO ──────────────────────────┐</h2>
+<pre id="copyData" class="terminal-block"></pre>
+</section>
+<script>
+// === GENERADOR DE ARCHIVOS ROBADOS ===
+const copyBox = document.getElementById('copyData');
+const files = ["contacts.db","DCIM_2025_01.jpg","whatsapp_chat.db","tokens.json","passwords_backup.zip","location_history.gps","system32.dll","private_key.pem","notes.txt","mic_record_01.wav","browser_cookies.db"]; 
+function randomSpeed(){ return (50 + Math.random()*900).toFixed(2); }
+function randomSize(){ return (0.5 + Math.random()*190).toFixed(2); }
+function randomFile(){ return files[Math.floor(Math.random()*files.length)]; }
+function pushLog(){
+    const f = randomFile();
+    const s = randomSize();
+    const v = randomSpeed();
+    const log = `[COPIANDO] ${f} — ${s} MB — ${v} MB/s`;
+    copyBox.textContent += log + "";
+    copyBox.scrollTop = copyBox.scrollHeight;
+}
+setInterval(pushLog, 80);
+</script>
+</body>
+</html>
